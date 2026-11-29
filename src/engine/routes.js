@@ -78,7 +78,13 @@ export function scoreRoute(route, { pm25, hour, mode, zones = [] }) {
 
 /**
  * Compare departure hours for the same route + mode.
- * @param {(hour: number) => number} pmForHour
+ * @param {{ points: Array<{lat: number, lon: number}>, distanceM: number, durationS: number }} route
+ * @param {object} opts
+ * @param {string} opts.mode
+ * @param {import('./types.js').Zone[]} opts.zones
+ * @param {number} opts.startHour
+ * @param {(hour: number) => number} opts.pmForHour PM2.5 at a given local hour
+ * @param {number[]} [opts.offsets] hours relative to startHour
  */
 export function compareDepartures(route, { mode, zones, startHour, pmForHour, offsets = [0, 1, 2] }) {
   return offsets
@@ -92,7 +98,10 @@ export function compareDepartures(route, { mode, zones, startHour, pmForHour, of
 
 /**
  * Rank scored options: label the fastest, the cleanest and give each a delta vs fastest.
- * @param {Array<{ id: string, score: ReturnType<typeof scoreRoute> }>} options
+ * Extra fields on each option (kind, mode, points…) are preserved.
+ * @template {{ id: string, score: { minutes: number, units: number } }} T
+ * @param {T[]} options
+ * @returns {Array<T & { fastest: boolean, cleanest: boolean, deltaPct: number, extraMin: number }>}
  */
 export function rankOptions(options) {
   if (!options.length) return [];

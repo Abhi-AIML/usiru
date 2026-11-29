@@ -5,12 +5,16 @@
 import { h } from './dom.js';
 
 let loading;
+/** Leaflet attaches itself as the global `L` (loaded lazily from /vendor). */
+const leafletGlobal = () => /** @type {any} */ (window).L;
+
+/** @returns {Promise<any>} the Leaflet namespace */
 export function loadLeaflet() {
-  if (window.L) return Promise.resolve(window.L);
+  if (leafletGlobal()) return Promise.resolve(leafletGlobal());
   loading ??= new Promise((resolve, reject) => {
     const css = h('link', { rel: 'stylesheet', href: '/vendor/leaflet/leaflet.css' });
     const js = h('script', { src: '/vendor/leaflet/leaflet.js' });
-    js.addEventListener('load', () => resolve(window.L));
+    js.addEventListener('load', () => resolve(leafletGlobal()));
     js.addEventListener('error', () => reject(new Error('map failed to load')));
     document.head.append(css, js);
   });

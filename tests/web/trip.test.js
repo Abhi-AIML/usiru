@@ -85,6 +85,41 @@ describe('simulated trip (Recirc Ping + Lung Meter)', () => {
   });
 });
 
+describe('live GPS trip', () => {
+  it('feeds real position fixes through the same geofence + dose pipeline', () => {
+    let onFix;
+    const clearWatch = vi.fn();
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true,
+      value: { watchPosition: (ok) => ((onFix = ok), 7), clearWatch },
+    });
+    const alerts = [];
+    const ticks = [];
+    const onEnd = vi.fn();
+    const trip = startTrip({
+      points: path,
+      mode: 'car_ac',
+      pm25: 50,
+      zones: [silk],
+      minutes: 30,
+      simulate: false,
+      onTick: (t) => ticks.push(t),
+      onAlert: (a) => alerts.push(a),
+      onEnd,
+    });
+    const fix = (lat, lon) => onFix({ coords: { latitude: lat, longitude: lon } });
+    fix(12.9352, 77.6245);
+    fix(silk.lat, silk.lon);
+    fix(12.9116, 77.6474);
+    expect(alerts.map((a) => a.tone)).toEqual(['bad', 'good']);
+    expect(alerts[0].body).toMatch(/recirculate/);
+    expect(ticks.at(-1).progress).toBeCloseTo(1, 1);
+    trip.stop();
+    expect(clearWatch).toHaveBeenCalledWith(7);
+    expect(onEnd).toHaveBeenCalledOnce();
+  });
+});
+
 describe('park loop for simulated runs', () => {
   it('passes through the first road edge of the park', () => {
     const cubbon = PARKS.find((p) => p.id === 'cubbon');

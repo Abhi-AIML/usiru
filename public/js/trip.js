@@ -14,15 +14,15 @@ const TICK_MS = 250;
 
 /**
  * @param {object} p
- * @param {Array<[number, number]>} p.points path as [lat, lon]
+ * @param {number[][]} p.points path as [lat, lon] pairs
  * @param {string} p.mode travel mode id, or 'run'
  * @param {number} p.pm25 area PM2.5 now
- * @param {Array} p.zones geofence zones
+ * @param {Array<import('/engine/types.js').Zone>} p.zones geofence zones
  * @param {number} p.minutes expected duration (for simulation pacing)
- * @param {boolean} p.simulate
- * @param {(s: { pos, units, progress, zone }) => void} p.onTick
- * @param {(a: { title, body, tone, tag }) => void} p.onAlert
- * @param {(s: { units, minutes }) => void} p.onEnd
+ * @param {boolean} p.simulate true = replay the path, false = live GPS
+ * @param {(s: { pos: {lat: number, lon: number}, units: number, progress: number, zone: object|null, minutes: number }) => void} p.onTick
+ * @param {(a: { title: string, body: string, tone: 'good'|'info'|'warn'|'bad', tag?: string }) => void} p.onAlert
+ * @param {(s: { units: number, minutes: number }) => void} p.onEnd
  */
 export function startTrip({ points, mode, pm25, zones, minutes, simulate, onTick, onAlert, onEnd }) {
   const isRun = mode === 'run';

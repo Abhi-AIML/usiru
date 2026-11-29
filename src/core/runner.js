@@ -2,15 +2,14 @@
  * Usiru Run: Run Radar, Crew Call and post-run reports.
  */
 import { crewCall, inversionInsight, rankRunSlots, runReport } from '../engine/run.js';
-import { dayLabel, hourLabel, istParts } from '../engine/time.js';
+import { dayLabel, hourLabel, hourOf, istParts, whenLabel } from '../engine/time.js';
 import { PARKS } from '../data/bengaluru.js';
 import { sliceForecast } from '../services/airQuality.js';
 import { insight, runSlotsBlock } from '../ui/compose.js';
 import { surface } from '../ui/catalog.js';
 import { CREW_SCHEMA, VOICE, crewValidator, factsPart } from './prompts.js';
 
-const slotLabel = (time, today) =>
-  `${dayLabel(time.slice(0, 10), today)} ${hourLabel(Number(time.slice(11, 13)))}`;
+const slotLabel = (time, today) => whenLabel(time, today);
 
 export function crewTemplate(c, today) {
   const park = PARKS.find((p) => p.id === c.parkId);
@@ -50,8 +49,8 @@ export function createRunner({ air, gemini, now = () => new Date(), logger = con
     if (inv) {
       blocks.push(
         insight(
-          `${dayLabel(inv.day, s.today)}: skip the ${hourLabel(Number(inv.earlyTime.slice(11, 13)))} start`,
-          `A low inversion traps the night's pollution near the ground (~${inv.earlyPm} µg/m³ effective). By ${hourLabel(Number(inv.betterTime.slice(11, 13)))} it mixes out to ~${inv.betterPm}. Earlier isn't always cleaner.`,
+          `${dayLabel(inv.day, s.today)}: skip the ${hourLabel(hourOf(inv.earlyTime))} start`,
+          `A low inversion traps the night's pollution near the ground (~${inv.earlyPm} µg/m³ effective). By ${hourLabel(hourOf(inv.betterTime))} it mixes out to ~${inv.betterPm}. Earlier isn't always cleaner.`,
           'warn',
         ),
       );

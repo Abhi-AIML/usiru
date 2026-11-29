@@ -51,6 +51,7 @@ export function createMover({ air, routing, reports, now = () => new Date() }) {
     const zones = allZones(reports.zones());
     const pm25 = pmForHour(hour);
 
+    /** @type {Array<{ id: string, kind: 'road'|'metro', mode: string, estimated: boolean, points: number[][], score: ReturnType<typeof scoreRoute> }>} */
     const options = roads.map((r) => ({
       id: r.id,
       kind: 'road',

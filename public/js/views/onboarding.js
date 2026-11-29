@@ -353,9 +353,9 @@ export function renderOnboarding(root, { meta, initial, onDone }) {
         ),
       ),
     );
-    root
-      .querySelector('.step[data-state="active"] button, .step[data-state="active"] .chip')
-      ?.focus({ preventScroll: true });
+    /** @type {HTMLElement|null} */ (
+      root.querySelector('.step[data-state="active"] button, .step[data-state="active"] .chip')
+    )?.focus({ preventScroll: true });
   }
 
   function finish() {

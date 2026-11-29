@@ -1,4 +1,5 @@
 /** Cross-cutting HTTP concerns: validation, async errors, rate limits, security headers. */
+import express from 'express';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import { AiUnavailableError } from '../services/gemini.js';
@@ -67,20 +68,32 @@ export const permissionsPolicy = (_req, res, next) => {
   next();
 };
 
-export const apiLimiter = rateLimit({
-  windowMs: 60_000,
-  limit: 120,
-  standardHeaders: 'draft-7',
-  legacyHeaders: false,
-  message: { error: 'Too many requests, slow down a little.' },
-});
-export const aiLimiter = rateLimit({
-  windowMs: 60_000,
-  limit: 12,
-  standardHeaders: 'draft-7',
-  legacyHeaders: false,
-  message: { error: 'AI requests are limited to 12 per minute.' },
-});
+const limiter = (limit, error) =>
+  rateLimit({
+    windowMs: 60_000,
+    limit,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    message: { error },
+  });
+
+export const apiLimiter = limiter(120, 'Too many requests, slow down a little.');
+export const aiLimiter = limiter(12, 'AI requests are limited to 12 per minute.');
+/** Place search proxies the shared OpenStreetMap Nominatim service: keep our footprint small. */
+export const geocodeLimiter = limiter(30, 'Place search is limited to 30 per minute.');
+
+/** Request-size limits: tiny JSON everywhere, larger only where a downsized photo is uploaded. */
+export const JSON_LIMIT = '32kb';
+export const PHOTO_JSON_LIMIT = '2mb';
+const smallJson = express.json({ limit: JSON_LIMIT });
+const photoJson = express.json({ limit: PHOTO_JSON_LIMIT });
+export const jsonBody = (req, res, next) => (req.path === '/snap' ? photoJson : smallJson)(req, res, next);
+
+/** API responses carry household context: never let browsers or proxies cache them by default. */
+export const noStore = (_req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  next();
+};
 
 /** Final error handler: no stack traces or upstream details leak to clients. */
 export function errorHandler(logger = console) {

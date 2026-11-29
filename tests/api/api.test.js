@@ -71,11 +71,41 @@ describe('validation', () => {
     );
   });
 
+  it('caps request size: 32 KB for JSON, larger only for photo uploads', async () => {
+    const big = await request(app)
+      .post('/api/plan')
+      .send({ profile, padding: 'x'.repeat(40_000) });
+    expect(big.status).toBe(413);
+    const photo = await request(app)
+      .post('/api/snap')
+      .send({ image: 'A'.repeat(200_000), mimeType: 'image/jpeg' });
+    expect(photo.status).not.toBe(413); // reaches validation / AI layer
+  });
+
+  it('marks API responses no-store (household context must not be cached)', async () => {
+    const res = await request(app).post('/api/plan').send({ profile });
+    expect(res.headers['cache-control']).toBe('no-store');
+    expect((await request(app).get('/api/meta')).headers['cache-control']).toMatch(/public/);
+  });
+
+  it('accepts real place names in any script but rejects markup in search', async () => {
+    expect((await request(app).get('/api/geocode?q=Forum%20Mall,%20Koramangala')).status).toBe(200);
+    expect((await request(app).get(`/api/geocode?q=${encodeURIComponent('ಕೋರಮಂಗಲ')}`)).status).toBe(200);
+    expect((await request(app).get(`/api/geocode?q=${encodeURIComponent('<script>')}`)).status).toBe(400);
+  });
+
   it('rejects oversized collections cheaply', async () => {
-    const res = await request(app)
+    const member = { lat: 12.9, lon: 77.6 };
+    // huge payloads never reach the parser
+    const huge = await request(app)
       .post('/api/run/crew')
-      .send({ members: Array.from({ length: 5000 }, () => ({ lat: 12.9, lon: 77.6 })) });
-    expect(res.status).toBe(400);
+      .send({ members: Array.from({ length: 5000 }, () => member) });
+    expect(huge.status).toBe(413);
+    // small but over the schema limit (12 members)
+    const over = await request(app)
+      .post('/api/run/crew')
+      .send({ members: Array.from({ length: 13 }, () => member) });
+    expect(over.status).toBe(400);
   });
 
   it('rejects oversized chat messages and bad image payloads', async () => {

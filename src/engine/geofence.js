@@ -6,7 +6,7 @@ import { zonesAt } from './routes.js';
 
 /**
  * @param {{lat:number, lon:number}} point
- * @param {Array} zones
+ * @param {Array<import('./types.js').Zone>} zones
  * @param {Set<string>} inside ids currently inside
  * @returns {{ inside: Set<string>, entered: Array, exited: Array }}
  */
@@ -23,8 +23,9 @@ const OPEN_MODES = new Set(['two_wheeler', 'auto', 'cycle', 'walk', 'run']);
 /**
  * Human alert for a zone event, tailored to how the user is moving.
  * @param {'enter'|'exit'} event
- * @param {object} zone { name, kind }
- * @param {string} mode
+ * @param {{ name: string, kind: string }} zone
+ * @param {string} mode travel mode id, or 'run'
+ * @returns {{ title: string, body: string, tone: 'good'|'warn'|'bad' }}
  */
 export function alertFor(event, zone, mode) {
   if (event === 'exit') {

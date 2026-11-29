@@ -36,7 +36,17 @@ export function mountMove(main, { meta }) {
   let meterEl = null;
 
   const results = h('div', { class: 'stack', style: { gap: '12px' } });
-  const mapEl = h('div', { class: 'map-pane', role: 'region', aria: { label: 'Route map' } });
+  // The map is visual; this live text tells screen-reader users what it currently shows.
+  const mapSummary = h(
+    'p',
+    { class: 'sr-only', id: 'route-map-summary', aria: { live: 'polite' } },
+    'No route drawn yet.',
+  );
+  const mapEl = h(
+    'div',
+    { class: 'map-pane', role: 'region', aria: { label: 'Route map', describedby: 'route-map-summary' } },
+    mapSummary,
+  );
 
   const toInput = placeInput('To', '', (p) => {
     state.to = p;
@@ -266,20 +276,19 @@ export function mountMove(main, { meta }) {
   function drawAll() {
     if (!mapApi || !state.result) return;
     mapApi.clear('routes');
-    let bounds = null;
     for (const o of state.result.options) {
       if (o.id === state.selected) continue;
-      o.kind === 'metro'
-        ? mapApi.drawLine(o.points)
-        : mapApi.drawRoute(o.score.segments, { selected: false });
+      if (o.kind === 'metro') mapApi.drawLine(o.points);
+      else mapApi.drawRoute(o.score.segments, { selected: false });
     }
     const sel = state.result.options.find((o) => o.id === state.selected);
-    const g =
+    const drawn =
       sel.kind === 'metro'
         ? mapApi.drawLine(sel.points, { dashed: true, weight: 5 })
         : mapApi.drawRoute(sel.score.segments);
-    bounds = g.getBounds();
-    mapApi.fit(bounds);
+    mapApi.fit(drawn.getBounds());
+    const passes = sel.score.hotspots.map((z) => z.name).join(', ');
+    mapSummary.textContent = `Map shows ${sel.title}: ${sel.score.minutes} minutes, ${sel.score.units} lung units${passes ? `, passing ${passes}` : ''}.`;
   }
 
   async function go(simulate) {

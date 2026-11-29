@@ -50,7 +50,7 @@ const ICONS = {
 };
 
 /**
- * @param {keyof typeof ICONS} name
+ * @param {string} name icon id; unknown ids fall back to the alert glyph
  * @param {Record<string,string>} [attrs]
  */
 export function icon(name, attrs = {}) {

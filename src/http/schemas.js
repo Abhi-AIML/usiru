@@ -69,7 +69,15 @@ export const routesBody = z.object({
 });
 
 export const airQuery = coord;
-export const geocodeQuery = z.object({ q: z.string().trim().min(1).max(80) });
+/** Place names: letters (any script), digits, spaces and common punctuation only. */
+export const geocodeQuery = z.object({
+  q: z
+    .string()
+    .trim()
+    .min(1)
+    .max(80)
+    .regex(/^[\p{L}\p{M}\p{N} .,'()&/-]+$/u, 'use letters, numbers and basic punctuation'),
+});
 
 export const runQuery = coord.extend({
   minutes: z.coerce.number().int().min(10).max(240).default(45),

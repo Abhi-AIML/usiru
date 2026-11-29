@@ -28,15 +28,18 @@ export async function alertUser({ title, body, tone = 'info', tag }) {
   try {
     const reg = await navigator.serviceWorker?.ready;
     if (reg)
-      await reg.showNotification(title, {
-        body,
-        tag,
-        renotify: true,
-        vibrate: PATTERN[tone],
-        icon: '/icons/icon.svg',
-        badge: '/icons/icon.svg',
-        silent: false,
-      });
+      await reg.showNotification(
+        title,
+        /** @type {NotificationOptions} */ ({
+          body,
+          tag,
+          renotify: true, // re-alert on the watch even when the tag repeats (not yet in TS DOM lib)
+          vibrate: PATTERN[tone],
+          icon: '/icons/icon.svg',
+          badge: '/icons/icon.svg',
+          silent: false,
+        }),
+      );
     else new Notification(title, { body, tag });
   } catch {
     /* notifications blocked: the toast + vibration already informed the user */

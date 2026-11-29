@@ -30,6 +30,9 @@ export function istParts(date = new Date()) {
 /** Hour (0-23) of an Open-Meteo local ISO string like "2026-11-29T06:00". */
 export const hourOf = (iso) => Number(iso.slice(11, 13));
 
+/** Date part ("2026-11-29") of a local ISO hour string. */
+export const dateOf = (iso) => iso.slice(0, 10);
+
 /** "06:00" → "6 am", 13 → "1 pm". */
 export function hourLabel(hour) {
   const h = ((hour % 24) + 24) % 24;
@@ -37,6 +40,17 @@ export function hourLabel(hour) {
   if (h === 12) return '12 pm';
   return h < 12 ? `${h} am` : `${h - 12} pm`;
 }
+
+/** "Tomorrow 7 am" for a local ISO hour, relative to `today` (YYYY-MM-DD). */
+export const whenLabel = (iso, today) => `${dayLabel(dateOf(iso), today)} ${hourLabel(hourOf(iso))}`;
+
+/**
+ * Label for an inclusive run of hours, e.g. { start: …T13:00, end: …T16:00 } → "1 pm to 5 pm".
+ * @param {{ start: string, end: string }} span
+ * @param {string} [sep]
+ */
+export const spanLabel = ({ start, end }, sep = ' to ') =>
+  `${hourLabel(hourOf(start))}${sep}${hourLabel(hourOf(end) + 1)}`;
 
 /** Day label relative to a reference date string (YYYY-MM-DD). */
 export function dayLabel(isoDate, todayDate) {

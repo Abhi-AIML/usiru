@@ -4,7 +4,7 @@
  */
 import { bandFor } from '../engine/aqi.js';
 import { annotate, bestWindows, cleanStretches } from '../engine/windows.js';
-import { hourLabel } from '../engine/time.js';
+import { hourLabel, hourOf, spanLabel } from '../engine/time.js';
 
 export function airNowBlock(current, source, area) {
   const b = bandFor(current.pm25);
@@ -63,13 +63,13 @@ export function windowsBlocks(future24) {
         title: 'Air out your home',
         items: stretches.map((s) => ({
           ...s,
-          label: `${hourLabel(Number(s.start.slice(11, 13)))} – ${hourLabel(Number(s.end.slice(11, 13)) + 1)}`,
+          label: spanLabel(s, ' – '),
         })),
       },
     });
   }
   const daylight = (h) => {
-    const hr = Number(h.time.slice(11, 13));
+    const hr = hourOf(h.time);
     return hr >= 6 && hr <= 19;
   };
   const best = bestWindows(future24, { durationH: 1, limit: 3, allow: daylight });
@@ -82,7 +82,7 @@ export function windowsBlocks(future24) {
           start: w.start,
           end: w.end,
           meanPm25: w.meanPm25,
-          label: hourLabel(Number(w.start.slice(11, 13))),
+          label: hourLabel(hourOf(w.start)),
         })),
       },
     });

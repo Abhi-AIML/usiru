@@ -105,14 +105,14 @@ flowchart LR
 
 ```
 src/
-  engine/     dose, budget, swaps, routes, run, windows, geofence, aqi, time, geo (pure, isomorphic)
+  engine/     dose, budget, swaps, routes, run, windows, geofence, aqi, time, geo + types (pure, isomorphic)
   data/       Bengaluru areas, hotspots, parks with road edges
   services/   airQuality (Open-Meteo), routing (OSRM), geocode (Nominatim), gemini, reports, cache
   core/       planner, mover, runner, snap, assistant, prompts (all prompts and AI schemas in one file)
   ui/         catalog (component schemas), compose (data binding)
   http/       schemas (zod), middleware (security, errors), routes
   app.js      composition root · server.js entry
-public/       PWA: index.html, css/, js/ (dom, render, map, trip, meter, views/), sw.js, manifest
+public/       PWA: index.html, css/, js/ (dom, render, components/, views/, map, trip, meter), sw.js, manifest
 tests/        engine/, services/, api/ (Vitest + Supertest, no network)
 ```
 
@@ -122,7 +122,9 @@ tests/        engine/, services/, api/ (Vitest + Supertest, no network)
 - The Gemini key lives on the server only and is sent in a header, never in a URL.
 - helmet with a strict CSP (`script-src 'self'`, `frame-ancestors 'none'`) and a Permissions-Policy.
 - zod validation on every input. Coordinates are restricted to the Bengaluru bounding box, and markup is rejected in free text.
-- Body size limits; separate rate limits for the API and for AI endpoints.
+- JSON bodies are capped at 32 KB (2 MB only for photo uploads). Rate limits: 120/min for the API, 12/min for AI routes, 30/min for place search.
+- API responses are sent with `Cache-Control: no-store`, since they carry household context.
+- Full threat model: [SECURITY.md](SECURITY.md).
 - No stack traces are returned to clients. Model output is schema-validated before use.
 - The prompt-injection boundary (`<user>` tags plus a rule in the system prompt) and the component catalog mean model output can never become markup.
 - **Privacy:** the profile stays in localStorage. Photos are downscaled in the browser, which also strips EXIF/GPS, analysed in memory and never stored. Report locations are rounded to about 110 m, and no user IDs are kept.
@@ -134,12 +136,12 @@ tests/        engine/, services/, api/ (Vitest + Supertest, no network)
 - Leaflet is lazy-loaded only on map views. There is no frontend framework and no build step. A service worker caches the app shell.
 
 **Testing**
-- **139 tests, 96.5% line coverage** (`npm run coverage`), with no network and no API key needed.
+- **159 tests, 98.8% line coverage** (`npm run coverage`), with no network and no API key needed.
 - **Server:** the engine, services (mocked fetch), API and security headers, AI fallbacks, catalog validation, prompt-injection boundaries and privacy rounding.
 - **Browser (jsdom):** every catalog component, an XSS-safety check (model text never becomes elements), accessible controls, and the trip simulator (Recirc Ping enter/exit alerts and dose accumulation).
 - **End-to-end:** views and the Leaflet map were verified in headless Chrome on mobile and desktop, dark and light, with no console errors.
 - **Accessibility:** an axe-core WCAG 2.1 AA audit of every screen in both themes found **0 violations**.
-- **CI:** a GitHub Actions workflow runs lint, the format check, tests, coverage and `npm audit` on every push.
+- **CI:** a GitHub Actions workflow runs lint, the format check, type-checking, tests, coverage and `npm audit` on every push.
 
 **Accessibility**
 - Semantic landmarks, a skip link, and `aria-current` tabs.
@@ -147,11 +149,13 @@ tests/        engine/, services/, api/ (Vitest + Supertest, no network)
 - Charts have text alternatives. A live region announces updates, and an assertive one is used for trip alerts.
 - Keyboard-operable segmented controls (arrow keys), comboboxes and switches.
 - 44 px touch targets, `prefers-reduced-motion`, `prefers-color-scheme` plus a manual theme toggle, and WCAG-AA contrast tokens in both themes.
+- `prefers-contrast: more` and Windows High Contrast (`forced-colors`) support. The maps have live text summaries of what they show.
 
 **Code quality**
+- **Type-checked JavaScript:** TypeScript checks every JSDoc annotation in the server and browser code (`npm run typecheck`, 0 errors). Shared domain types are in [`src/engine/types.js`](src/engine/types.js).
 - ESLint (flat config) and Prettier, both enforced by `npm run check` and CI.
 - The engine's isomorphism is enforced by a lint rule: no Node or browser globals.
-- JSDoc on public functions, small modules, dependency injection, and no `innerHTML` anywhere in the app.
+- Small single-purpose modules: the UI catalog renderer is a 40-line registry over `public/js/components/*`. Dependency injection is used throughout, and there's no `innerHTML` anywhere in the app.
 - `npm audit`: 0 vulnerabilities (zod upgraded to v4 for GHSA-mrhx-c7xc-m3w5).
 
 ## 6. Run it
@@ -160,9 +164,10 @@ tests/        engine/, services/, api/ (Vitest + Supertest, no network)
 npm install
 cp .env.example .env        # optional: add GEMINI_API_KEY (free at https://aistudio.google.com/apikey)
 npm start                   # http://localhost:8080
-npm test                    # 139 tests
+npm test                    # 159 tests
 npm run coverage
-npm run check               # lint + format check + tests (same as CI)
+npm run typecheck           # TypeScript checks the JSDoc types (server + browser)
+npm run check               # lint + format + typecheck + tests (same as CI)
 ```
 
 Without a key, Usiru runs in **rule-based mode**: plans, routes, runs, manual reports and chat all work. With a key you also get Gemini narration, photo analysis, Kannada complaints and conversational answers.

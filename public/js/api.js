@@ -8,6 +8,11 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * @param {string} path API path after /api
+ * @param {{ method?: string, body?: unknown, timeoutMs?: number }} [opts]
+ * @returns {Promise<any>} parsed JSON (the server validates every response shape via its catalog)
+ */
 async function request(path, { method = 'GET', body, timeoutMs = 20000 } = {}) {
   let res;
   try {

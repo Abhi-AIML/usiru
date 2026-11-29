@@ -1,6 +1,10 @@
 /** Fetch wrapper: timeout, JSON parsing and a typed error. */
 
 export class UpstreamError extends Error {
+  /**
+   * @param {string} message
+   * @param {{ status?: number, service?: string }} [meta]
+   */
   constructor(message, { status, service } = {}) {
     super(message);
     this.name = 'UpstreamError';
@@ -13,6 +17,7 @@ export class UpstreamError extends Error {
  * @param {typeof fetch} fetchImpl
  * @param {string} url
  * @param {RequestInit & { timeoutMs?: number, service?: string }} [opts]
+ * @returns {Promise<any>} parsed JSON body (callers validate the shape they rely on)
  */
 export async function getJson(fetchImpl, url, { timeoutMs = 8000, service = 'upstream', ...init } = {}) {
   let res;

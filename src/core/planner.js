@@ -6,7 +6,7 @@ import { computeDay, defaultDay } from '../engine/budget.js';
 import { suggestSwaps } from '../engine/swaps.js';
 import { bandFor } from '../engine/aqi.js';
 import { cleanStretches } from '../engine/windows.js';
-import { hourLabel } from '../engine/time.js';
+import { spanLabel } from '../engine/time.js';
 import { sliceForecast } from '../services/airQuality.js';
 import {
   airNowBlock,
@@ -104,9 +104,7 @@ export function createPlanner({ air, gemini, cache, now = () => new Date(), logg
         savedPct,
         co2SavedKg,
       })),
-      cleanStretch: stretch
-        ? `${hourLabel(Number(stretch.start.slice(11, 13)))} to ${hourLabel(Number(stretch.end.slice(11, 13)) + 1)}`
-        : null,
+      cleanStretch: stretch ? `${spanLabel(stretch)}` : null,
     };
     const narration = await narrate(facts);
     const why = Object.fromEntries(narration.why.map((w) => [w.id, w.text]));

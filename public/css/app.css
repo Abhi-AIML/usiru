@@ -208,7 +208,7 @@ img {
   gap: 1px;
   align-content: center;
   text-decoration: none;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 550;
   color: var(--muted);
   border-radius: 16px;
@@ -627,7 +627,7 @@ img {
   background: var(--c, var(--muted));
 }
 .source-tag {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   display: inline-flex;
   gap: 6px;
@@ -794,7 +794,7 @@ img {
   letter-spacing: -0.04em;
 }
 .ring-center .small {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   margin-top: 4px;
 }
@@ -872,7 +872,7 @@ img {
   grid-auto-columns: minmax(20px, 1fr);
   gap: 3px;
   margin-top: 6px;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
   text-align: center;
 }
@@ -913,7 +913,7 @@ img {
   color: var(--good);
 }
 .swap .saved .k {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 .swap-ico {
@@ -1113,7 +1113,7 @@ img {
   letter-spacing: -0.03em;
 }
 .metric .k {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 .route-hot {
@@ -1646,6 +1646,51 @@ img {
 .switch[aria-checked='true']::after {
   transform: translateX(18px);
   background: var(--accent-ink);
+}
+
+/* ───────────── Contrast preferences ───────────── */
+@media (prefers-contrast: more) {
+  :root,
+  [data-theme] {
+    --line: var(--line-strong);
+    --muted: var(--text-2);
+  }
+  .card,
+  .rows,
+  .chip,
+  .route-card,
+  .insight {
+    border-width: 2px;
+  }
+  .source-tag,
+  .row-sub,
+  .muted {
+    color: var(--text-2);
+  }
+}
+/* Windows High Contrast: colours are replaced, so give colour-only marks a real outline. */
+@media (forced-colors: active) {
+  .dot,
+  .bar i,
+  .stackbar i,
+  .severity i.on,
+  .conf i {
+    forced-color-adjust: none;
+    outline: 1px solid CanvasText;
+  }
+  .band-pill,
+  .pill,
+  .chip[aria-pressed='true'],
+  .seg button[aria-checked='true'] {
+    border: 1px solid CanvasText;
+  }
+  .tab-indicator,
+  .aura {
+    display: none;
+  }
+  .tabs a[aria-current='page'] {
+    outline: 2px solid Highlight;
+  }
 }
 
 /* ───────────── Motion preferences ───────────── */

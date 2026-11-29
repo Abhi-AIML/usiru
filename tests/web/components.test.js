@@ -161,6 +161,73 @@ describe('every catalog component renders', () => {
   });
 });
 
+describe('message card actions', () => {
+  it('copies to the clipboard and reports success or failure', async () => {
+    const { messageCard } = await import('../../public/js/render.js');
+    const writeText = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('denied'));
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    const card = messageCard('Crew', 'Run at 6');
+    document.body.append(card);
+    const copy = [...card.querySelectorAll('button')].find((b) => b.textContent.includes('Copy'));
+    copy.click();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(writeText).toHaveBeenCalledWith('Run at 6');
+    expect(document.querySelector('.toast strong').textContent).toBe('Copied');
+    copy.click();
+    await new Promise((r) => setTimeout(r, 0));
+    expect([...document.querySelectorAll('.toast strong')].at(-1).textContent).toBe('Copy failed');
+  });
+
+  it('offers the native share sheet when the browser has one', async () => {
+    const { messageCard } = await import('../../public/js/render.js');
+    const share = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'share', { configurable: true, value: share });
+    const card = messageCard('Crew', 'Run at 6');
+    [...card.querySelectorAll('button')].find((b) => b.textContent.includes('Share')).click();
+    expect(share).toHaveBeenCalledWith({ text: 'Run at 6' });
+    delete navigator.share;
+  });
+});
+
+describe('component edge cases', () => {
+  it('run slots mark inversion hours; swaps pick icons per change type', () => {
+    const [slots] = render(
+      [
+        {
+          type: 'runSlots',
+          props: {
+            items: [
+              {
+                parkId: 'cubbon',
+                parkName: 'Cubbon Park',
+                time: '2026-11-30T05:00',
+                pm25: 40,
+                band: 'satisfactory',
+                inversion: true,
+                advice: { level: 'steady', label: 'Steady pace' },
+                totalUnits: 9,
+                runUnits: 7,
+                tripUnits: 2,
+              },
+            ],
+          },
+        },
+      ],
+      { today: '2026-11-30' },
+    );
+    expect(slots.textContent).toContain('Today · 5 am · Steady pace · inversion');
+  });
+
+  it('heading and text blocks render their content', () => {
+    const [head, para] = render([
+      { type: 'heading', props: { text: 'Title' } },
+      { type: 'text', props: { text: 'Body', tone: 'warn' } },
+    ]);
+    expect(head.querySelector('.eyebrow')).toBeNull();
+    expect(para.dataset.tone).toBe('warn');
+  });
+});
+
 describe('ui helpers', () => {
   it('toast is a status message that removes itself', () => {
     vi.useFakeTimers();

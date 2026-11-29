@@ -8,7 +8,7 @@ import { suggestSwaps } from '../engine/swaps.js';
 import { bandFor } from '../engine/aqi.js';
 import { bestWindows, cleanStretches } from '../engine/windows.js';
 import { rankRunSlots } from '../engine/run.js';
-import { dayLabel, hourLabel } from '../engine/time.js';
+import { hourOf, spanLabel, whenLabel } from '../engine/time.js';
 import { PARKS } from '../data/bengaluru.js';
 import { sliceForecast } from '../services/airQuality.js';
 import {
@@ -119,7 +119,7 @@ export function createAssistant({ air, gemini, now = () => new Date(), logger = 
     const outdoor = bestWindows(next24, {
       durationH: 1,
       limit: 3,
-      allow: (h) => Number(h.time.slice(11, 13)) >= 6 && Number(h.time.slice(11, 13)) <= 19,
+      allow: (h) => hourOf(h.time) >= 6 && hourOf(h.time) <= 19,
     });
     const facts = {
       nowLocal: s.nowIso,
@@ -128,15 +128,13 @@ export function createAssistant({ air, gemini, now = () => new Date(), logger = 
       airNow: { pm25: Math.round(s.current.pm25), band: bandFor(s.current.pm25).label },
       budget: { pct: day.pct, status: day.status, cigarettes: day.cigarettes },
       bestOutdoor: outdoor.map((o) => ({
-        label: `${dayLabel(o.start.slice(0, 10), s.today)} ${hourLabel(Number(o.start.slice(11, 13)))}`,
+        label: whenLabel(o.start, s.today),
         meanPm25: o.meanPm25,
       })),
-      cleanStretch: stretch
-        ? `${hourLabel(Number(stretch.start.slice(11, 13)))} to ${hourLabel(Number(stretch.end.slice(11, 13)) + 1)}`
-        : null,
+      cleanStretch: stretch ? `${spanLabel(stretch)}` : null,
       runSlots: runs.best.map((r) => ({
         parkName: r.parkName,
-        when: `${dayLabel(r.time.slice(0, 10), s.today)} ${hourLabel(Number(r.time.slice(11, 13)))}`,
+        when: whenLabel(r.time, s.today),
         pm25: r.pm25,
         advice: r.advice.label,
       })),
@@ -145,6 +143,12 @@ export function createAssistant({ air, gemini, now = () => new Date(), logger = 
     return { facts, s, day, swaps, runs, next24, source: forecast.source };
   }
 
+  /**
+   * Bind real data into a widget the model asked for (A2UI-style: the model names it, we fill it).
+   * @param {string} id one of WIDGETS
+   * @param {Awaited<ReturnType<typeof gather>>} ctx
+   * @returns {Array<{ type: string, props: object }>}
+   */
   const widgetBlocks = (id, ctx) => {
     switch (id) {
       case 'air_now':

@@ -13,6 +13,7 @@ import {
   TRAFFIC_INDEX,
 } from './constants.js';
 import { round, toCigarettes, toUnits } from './dose.js';
+import { hourOf } from './time.js';
 import { isInversion } from './windows.js';
 
 export const MINUTES_PER_DAY = 1440;
@@ -102,7 +103,7 @@ export const trafficBoost = (hour) => 1 + MAX_TRAFFIC_CONC_BOOST * TRAFFIC_INDEX
  * @returns {{ conc: number, rate: number }}
  */
 export function activityMinute(act, hourRec) {
-  const hour = Number(hourRec.time.slice(11, 13));
+  const hour = hourOf(hourRec.time);
   const pm = hourRec.pm25;
   switch (act.kind) {
     case 'commute': {

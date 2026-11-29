@@ -5,7 +5,7 @@
 import { MAX_CONGESTION_DELAY, MODES, TRAFFIC_INDEX } from './constants.js';
 import { computeDay } from './budget.js';
 import { bestWindows } from './windows.js';
-import { hourLabel } from './time.js';
+import { hourLabel, hourOf } from './time.js';
 import { round } from './dose.js';
 
 const AVG_FREE_FLOW_KMH = 24;
@@ -73,9 +73,9 @@ function activityCandidates(act, hours) {
     const [best] = bestWindows(hours, {
       durationH: Math.max(1, Math.ceil(act.minutes / 60)),
       limit: 1,
-      allow: (h) => allowedHours.has(Number(h.time.slice(11, 13))),
+      allow: (h) => allowedHours.has(hourOf(h.time)),
     });
-    const bestHour = best ? Number(best.start.slice(11, 13)) : null;
+    const bestHour = best ? hourOf(best.start) : null;
     if (bestHour !== null && bestHour !== act.startHour) {
       out.push({
         key: 'move_window',

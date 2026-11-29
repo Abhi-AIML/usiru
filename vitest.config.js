@@ -12,8 +12,8 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       // Views + Leaflet wiring are verified with headless-browser E2E runs (see README → Testing).
-      include: ['src/**/*.js', 'public/js/{dom,render,trip,ui}.js'],
-      exclude: ['src/server.js'],
+      include: ['src/**/*.js', 'public/js/{dom,render,trip,ui}.js', 'public/js/components/*.js'],
+      exclude: ['src/server.js', 'src/engine/types.js'],
       reporter: ['text', 'html'],
     },
   },

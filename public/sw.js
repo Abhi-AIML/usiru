@@ -1,6 +1,6 @@
 /* Usiru service worker: app-shell caching (stale-while-revalidate) + notification clicks.
    API calls always go to the network: air data must be fresh. */
-const CACHE = 'usiru-shell-v1';
+const CACHE = 'usiru-shell-v2';
 const SHELL = [
   '/',
   '/index.html',
@@ -15,6 +15,14 @@ const SHELL = [
   '/js/store.js',
   '/js/ui.js',
   '/js/render.js',
+  '/js/components/shared.js',
+  '/js/components/basic.js',
+  '/js/components/air.js',
+  '/js/components/budget.js',
+  '/js/components/timeline.js',
+  '/js/components/lists.js',
+  '/js/components/swaps.js',
+  '/js/components/message.js',
   '/js/notify.js',
   '/js/map.js',
   '/js/trip.js',

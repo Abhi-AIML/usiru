@@ -22,7 +22,8 @@ export function lungMeter({ title, budgetUnits, usedBefore, onStop }) {
     [['path', { d: LUNG, stroke: 'currentColor', 'stroke-width': '1.2', 'stroke-linejoin': 'round' }]],
     { class: 'lung' },
   );
-  lung.firstChild.style.fill = 'var(--band-good)';
+  const lungPath = /** @type {SVGPathElement} */ (lung.firstChild);
+  lungPath.style.fill = 'var(--band-good)';
   const value = h('span', { class: 'meter-value num', text: '0.0' });
   const day = h('span', { class: 'row-sub num' });
   const bar = h('i');
@@ -60,7 +61,7 @@ export function lungMeter({ title, budgetUnits, usedBefore, onStop }) {
       value.textContent = units.toFixed(1);
       day.textContent = `Today ${Math.round(usedBefore + units)} / ${budgetUnits} · ${minutes} min`;
       bar.style.width = `${Math.round(progress * 100)}%`;
-      lung.firstChild.style.fill = mix(units / remaining);
+      lungPath.style.fill = mix(units / remaining);
       zone.textContent = z ? `In: ${z.name}` : 'Clear air zone';
     },
     done({ units, minutes }, extra) {

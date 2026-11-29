@@ -69,7 +69,7 @@ export function createGemini({ apiKey, model, fetch: fetchImpl, logger = console
       logger.warn?.(`[gemini] HTTP ${res.status}`);
       throw new AiUnavailableError(`gemini responded ${res.status}`);
     }
-    const data = await res.json().catch(() => null);
+    const data = /** @type {any} */ (await res.json().catch(() => null));
     const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('') ?? '';
     let parsed;
     try {

@@ -7,7 +7,7 @@ import { AREAS, HOTSPOTS, PARKS, allZones } from '../data/bengaluru.js';
 import { REPORT_KINDS } from '../services/reports.js';
 import { sliceForecast } from '../services/airQuality.js';
 import { COMPONENT_TYPES } from '../ui/catalog.js';
-import { HttpError, aiLimiter, handle, validate } from './middleware.js';
+import { HttpError, aiLimiter, geocodeLimiter, handle, validate } from './middleware.js';
 import * as S from './schemas.js';
 
 /**
@@ -68,6 +68,7 @@ export function createApiRouter({
 
   r.get(
     '/geocode',
+    geocodeLimiter,
     validate(S.geocodeQuery, 'query'),
     handle(async (req, res) => {
       res.json({ results: await geocoder.search(req.valid.q) });

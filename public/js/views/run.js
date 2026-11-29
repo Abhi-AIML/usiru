@@ -11,7 +11,7 @@ import { startTrip, parkLoop } from '../trip.js';
 import { lungMeter } from '../meter.js';
 import { alertUser, ensurePermission } from '../notify.js';
 import { chipGroup, errorCard, sectionHead, skeleton, toast } from '../ui.js';
-import { dayLabel, hourLabel } from '/engine/time.js';
+import { dateOf, dayLabel, hourLabel, hourOf } from '/engine/time.js';
 import { SETTINGS } from '/engine/constants.js';
 
 const RUN_MINUTES = 45;
@@ -27,7 +27,16 @@ export function mountRun(main, { meta }) {
   const left = h('div', { class: 'stack', style: { gap: '16px' } });
   const detail = h('div');
   const crewOut = h('div');
-  const mapEl = h('div', { class: 'map-pane', role: 'region', aria: { label: 'Parks map' } });
+  const mapSummary = h(
+    'p',
+    { class: 'sr-only', id: 'parks-map-summary', aria: { live: 'polite' } },
+    `Map of ${meta.parks.length} running spots: ${meta.parks.map((p) => p.name).join(', ')}. Dashed circles mark busy road edges.`,
+  );
+  const mapEl = h(
+    'div',
+    { class: 'map-pane', role: 'region', aria: { label: 'Parks map', describedby: 'parks-map-summary' } },
+    mapSummary,
+  );
 
   clear(main).classList.add('wide');
   main.append(h('div', { class: 'view split' }, left, mapEl));
@@ -89,8 +98,9 @@ export function mountRun(main, { meta }) {
 
   function selectPark(park, slot) {
     mapApi?.map.flyTo([park.lat, park.lon], 15, { duration: 0.8 });
+    mapSummary.textContent = `Map zoomed to ${park.name}. ${park.tip}`;
     const when = slot
-      ? `${dayLabel(slot.time.slice(0, 10), data?.meta.today ?? slot.time.slice(0, 10))} · ${hourLabel(Number(slot.time.slice(11, 13)))}`
+      ? `${dayLabel(dateOf(slot.time), data?.meta.today ?? dateOf(slot.time))} · ${hourLabel(hourOf(slot.time))}`
       : 'Pick a slot from Run Radar';
     clear(detail).append(
       h(

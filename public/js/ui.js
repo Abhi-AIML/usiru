@@ -94,7 +94,10 @@ export function chipGroup({ label, options, values, multi = true, onChange }) {
   return wrap;
 }
 
-/** Accessible switch. */
+/**
+ * Accessible switch (role="switch", labelled by its visible text).
+ * @param {{ label: string, checked: boolean, onChange: (value: boolean) => void, hint?: string }} p
+ */
 export function toggle({ label, checked, onChange, hint }) {
   const id = `sw-${Math.random().toString(36).slice(2, 8)}`;
   const btn = h('button', {

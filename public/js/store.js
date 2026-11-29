@@ -35,10 +35,6 @@ export const store = {
     listeners.add(fn);
     return () => listeners.delete(fn);
   },
-  reset() {
-    localStorage.removeItem(KEY);
-    state = initial();
-  },
 };
 
 /** Profile shape sent to the API (strips UI-only fields). */

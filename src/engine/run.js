@@ -5,6 +5,7 @@
 import { BREATHING_RATE, INVERSION_PENALTY, MODES, SETTINGS, TRAFFIC_INDEX } from './constants.js';
 import { bandFor, bandIndex } from './aqi.js';
 import { doseUg, round, toUnits } from './dose.js';
+import { dateOf, hourOf } from './time.js';
 import { haversine } from './geo.js';
 import { isInversion } from './windows.js';
 import { trafficBoost } from './budget.js';
@@ -15,7 +16,7 @@ const TRIP_KMH = 22;
 
 /** Concentration a runner breathes inside a park at a given hour. */
 export function parkConcentration(park, rec) {
-  const hour = Number(rec.time.slice(11, 13));
+  const hour = hourOf(rec.time);
   const edgeLeak = park.roadExposure * TRAFFIC_INDEX[hour] * 0.5;
   const greenRelief = park.green * 0.1;
   const factor = Math.max(0.5, SETTINGS.park_inner + edgeLeak - greenRelief);
@@ -25,7 +26,7 @@ export function parkConcentration(park, rec) {
 /** Dose of getting to the park and back (two trips). */
 export function tripDoseUg(origin, park, rec, mode = 'two_wheeler') {
   if (!origin) return 0;
-  const hour = Number(rec.time.slice(11, 13));
+  const hour = hourOf(rec.time);
   const km = (haversine(origin, park) / 1000) * ROAD_DETOUR;
   const m = MODES[mode] ?? MODES.two_wheeler;
   if (km < 1.2)
@@ -42,7 +43,9 @@ export function tripDoseUg(origin, park, rec, mode = 'two_wheeler') {
 
 /**
  * Intensity advice from the PM2.5 a runner will breathe. Sensitive runners shift one band stricter.
- * @returns {{ level: 'hard'|'steady'|'easy'|'indoors', label: string, activity: string }}
+ * @param {number} pm25 µg/m³ on the paths
+ * @param {boolean} [sensitive]
+ * @returns {{ level: 'hard'|'steady'|'easy'|'indoors', label: string, activity: import('./types.js').BreathingActivity }}
  */
 export function intensityAdvice(pm25, sensitive = false) {
   const idx = Math.min(5, bandIndex(pm25) + (sensitive ? 1 : 0));
@@ -57,10 +60,11 @@ const open = (park, hour) => hour >= park.opens && hour < park.closes;
 /**
  * Rank run slots across parks for the forecast horizon.
  * @param {object} p
- * @param {Array} p.parks
- * @param {Array} p.hours forecast records (already filtered to the future)
+ * @param {ReadonlyArray<import('./types.js').Park>} p.parks
+ * @param {import('./types.js').HourRecord[]} p.hours forecast records (already filtered to the future)
  * @param {{lat:number, lon:number}} [p.origin]
  * @param {number} [p.minutes=45]
+ * @param {number} [p.limit=3] how many slots to return
  * @param {boolean} [p.sensitive=false]
  * @param {string} [p.mode] how the runner gets to the park
  */
@@ -75,7 +79,7 @@ export function rankRunSlots({
 }) {
   const slots = [];
   for (const rec of hours) {
-    const hour = Number(rec.time.slice(11, 13));
+    const hour = hourOf(rec.time);
     if (!RUN_HOURS.includes(hour)) continue;
     for (const park of parks) {
       if (!open(park, hour)) continue;
@@ -120,9 +124,9 @@ export function rankRunSlots({
 export function inversionInsight(hours) {
   const byDay = new Map();
   for (const rec of hours) {
-    const hour = Number(rec.time.slice(11, 13));
+    const hour = hourOf(rec.time);
     if (hour < 5 || hour > 9) continue;
-    const day = rec.time.slice(0, 10);
+    const day = dateOf(rec.time);
     if (!byDay.has(day)) byDay.set(day, []);
     byDay.get(day).push(rec);
   }
@@ -170,12 +174,17 @@ export function runReport({ park, rec, minutes, km, peakRec }) {
 
 /**
  * Crew Call: the park + slot with the lowest total dose summed across every member's trip.
- * @param {object} p { parks, hours, members: [{lat, lon}], minutes }
+ * @param {object} p
+ * @param {ReadonlyArray<import('./types.js').Park>} p.parks
+ * @param {import('./types.js').HourRecord[]} p.hours
+ * @param {Array<{lat: number, lon: number}>} p.members where each runner starts from
+ * @param {number} [p.minutes=45]
+ * @param {boolean} [p.sensitive=false]
  */
 export function crewCall({ parks, hours, members, minutes = 45, sensitive = false }) {
   let best = null;
   for (const rec of hours) {
-    const hour = Number(rec.time.slice(11, 13));
+    const hour = hourOf(rec.time);
     if (!RUN_HOURS.includes(hour) || hour > 8) continue; // crew runs are mornings
     for (const park of parks) {
       if (!open(park, hour)) continue;

@@ -18,14 +18,30 @@ import { createRunner } from './core/runner.js';
 import { createSnap } from './core/snap.js';
 import { createAssistant } from './core/assistant.js';
 import { createApiRouter } from './http/routes.js';
-import { apiLimiter, errorHandler, permissionsPolicy, securityHeaders } from './http/middleware.js';
+import {
+  apiLimiter,
+  errorHandler,
+  jsonBody,
+  noStore,
+  permissionsPolicy,
+  securityHeaders,
+} from './http/middleware.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 /**
- * @param {object} [opts]
- * @param {ReturnType<import('./config.js').loadConfig>} opts.config
- * @param {Partial<Record<string, any>>} [opts.overrides] replace any service (tests)
+ * Dependencies the composition root accepts. Tests pass fakes through `overrides`.
+ * @typedef {object} AppOptions
+ * @property {ReturnType<import('./config.js').loadConfig>} config
+ * @property {Record<string, any>} [overrides] replace any service by name (air, routing, gemini, …)
+ * @property {typeof fetch} [fetchImpl] HTTP client for upstream services
+ * @property {Console} [logger]
+ * @property {() => Date} [now] clock (injectable for deterministic tests)
+ */
+
+/**
+ * Build every service and core module.
+ * @param {AppOptions} opts
  */
 export function createServices({
   config,
@@ -60,7 +76,11 @@ export function createServices({
   };
 }
 
-export function createApp({ config, overrides, fetchImpl, logger = console, now } = {}) {
+/**
+ * Build the Express app (and expose its services for tests).
+ * @param {AppOptions} opts
+ */
+export function createApp({ config, overrides, fetchImpl, logger = console, now }) {
   const services = createServices({ config, overrides, fetchImpl, logger, now });
   const app = express();
   app.disable('x-powered-by');
@@ -75,7 +95,7 @@ export function createApp({ config, overrides, fetchImpl, logger = console, now 
   app.use('/vendor/leaflet', express.static(path.join(root, 'node_modules/leaflet/dist'), staticOpts('7d')));
   app.use(express.static(path.join(root, 'public'), staticOpts(config.isProd ? '1h' : 0)));
 
-  app.use('/api', apiLimiter, express.json({ limit: '2mb' }), createApiRouter(services));
+  app.use('/api', apiLimiter, noStore, jsonBody, createApiRouter(services));
   app.use(errorHandler(logger));
   return { app, services };
 }
