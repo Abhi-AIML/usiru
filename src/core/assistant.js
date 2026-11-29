@@ -47,7 +47,7 @@ export function ruleAnswer(message, facts) {
     case 'play':
       return {
         reply: w
-          ? `Best slot today is around ${w.label} (PM2.5 ~${w.meanPm25}). ${bandFor(w.meanPm25).id === 'good' || bandFor(w.meanPm25).id === 'satisfactory' ? 'Outdoor play is fine then.' : 'Keep it short and gentle, or play indoors.'}`
+          ? `The cleanest outdoor hour is ${w.label.toLowerCase()} (PM2.5 ~${w.meanPm25}). ${['good', 'satisfactory'].includes(bandFor(w.meanPm25).id) ? 'Outdoor play is fine then.' : 'Keep it short and gentle, or play indoors.'}`
           : 'No clean outdoor slot left today; indoor play is the better call.',
         widgets: ['clean_windows'],
       };
