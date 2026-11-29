@@ -150,6 +150,19 @@ describe('swaps', () => {
     expect(mode.co2SavedKg).toBeGreaterThanOrEqual(0);
   });
 
+  it('gives duplicate suggestions distinct titles (one per commute)', () => {
+    const swaps = suggestSwaps({
+      profile: baseProfile,
+      hours: day,
+      activities: defaultDay('commuter'),
+      limit: 10,
+    });
+    const titles = swaps.map((s) => s.title);
+    expect(new Set(titles).size).toBe(titles.length);
+    expect(titles.some((t) => / · commute (to work|home)$/.test(t))).toBe(true);
+    expect(swaps.every((s) => !('activityLabel' in s))).toBe(true);
+  });
+
   it('suggests moving a run into a park and to a cleaner slot', () => {
     const swaps = suggestSwaps({
       profile: baseProfile,
