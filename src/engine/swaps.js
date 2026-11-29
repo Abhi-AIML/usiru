@@ -159,6 +159,7 @@ export function suggestSwaps({ profile, hours, activities, base, limit = 5 }) {
         bestPerGroup.set(c.group, {
           id: `${act.id}:${c.key}`,
           title: c.title,
+          activityLabel: act.label,
           detail: c.detail,
           savedUnits: saved,
           co2SavedKg: c.co2SavedKg ?? 0,
@@ -189,9 +190,16 @@ export function suggestSwaps({ profile, hours, activities, base, limit = 5 }) {
       });
   }
 
-  return results
+  const ranked = results
     .filter((s) => s.savedUnits >= 0.5)
     .sort((a, b) => b.savedUnits - a.savedUnits)
-    .slice(0, limit)
-    .map((s) => ({ ...s, savedPct: Math.round((s.savedUnits / baseline.budgetUnits) * 100) }));
+    .slice(0, limit);
+  // Two commutes can yield the same suggestion ("Switch to Namma Metro"); name the trip to tell them apart.
+  const seen = new Map();
+  for (const s of ranked) seen.set(s.title, (seen.get(s.title) ?? 0) + 1);
+  return ranked.map(({ activityLabel, ...s }) => ({
+    ...s,
+    title: seen.get(s.title) > 1 && activityLabel ? `${s.title} · ${activityLabel.toLowerCase()}` : s.title,
+    savedPct: Math.round((s.savedUnits / baseline.budgetUnits) * 100),
+  }));
 }
