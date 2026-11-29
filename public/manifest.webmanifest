@@ -1,0 +1,12 @@
+{
+  "name": "Usiru – Bengaluru's breath co-pilot",
+  "short_name": "Usiru",
+  "description": "Personal PM2.5 budget, cleaner routes, run slots and community air reports for Bengaluru.",
+  "start_url": "/#/today",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b0f0d",
+  "theme_color": "#0b0f0d",
+  "lang": "en-IN",
+  "icons": [{ "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

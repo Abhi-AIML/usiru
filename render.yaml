@@ -1,0 +1,18 @@
+# Render Blueprint: free web service, auto-deploys on every push to main.
+services:
+  - type: web
+    name: usiru
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 22
+      - key: GEMINI_API_KEY
+        sync: false # set in the Render dashboard, never committed
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash

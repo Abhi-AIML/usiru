@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Usiru · Bengaluru's breath co-pilot</title>
+    <meta
+      name="description"
+      content="Usiru (ಉಸಿರು) turns live air quality into a personal breath budget, cleaner routes, smarter run slots and community air reports for Bengaluru."
+    />
+    <meta name="theme-color" content="#0b0f0d" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap"
+    />
+    <link rel="stylesheet" href="/css/tokens.css" />
+    <link rel="stylesheet" href="/css/app.css" />
+    <script type="module" src="/js/main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="aura" aria-hidden="true"><span></span><span></span></div>
+
+    <div class="shell" id="shell" hidden>
+      <header class="topbar">
+        <a class="brand" href="#/today">
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+            <path
+              d="M4 12c4-4 8-4 12 0s8 4 12 0M4 20c4-4 8-4 12 0s8 4 12 0"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+            />
+          </svg>
+          <span class="brand-word">usiru</span>
+          <span class="brand-kn" lang="kn">ಉಸಿರು</span>
+        </a>
+        <div class="topbar-actions">
+          <button
+            class="chip chip-ghost"
+            id="area-chip"
+            type="button"
+            title="Change your area and profile"
+          ></button>
+          <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch colour theme"></button>
+        </div>
+      </header>
+
+      <nav class="tabs" aria-label="Primary">
+        <a href="#/today" data-tab="today"><span class="tab-ico" data-icon="sun"></span><span>Today</span></a>
+        <a href="#/move" data-tab="move"><span class="tab-ico" data-icon="route"></span><span>Move</span></a>
+        <a href="#/run" data-tab="run"><span class="tab-ico" data-icon="run"></span><span>Run</span></a>
+        <a href="#/snap" data-tab="snap"><span class="tab-ico" data-icon="camera"></span><span>Snap</span></a>
+        <a href="#/ask" data-tab="ask"><span class="tab-ico" data-icon="chat"></span><span>Ask</span></a>
+        <span class="tab-indicator" aria-hidden="true"></span>
+      </nav>
+
+      <main id="main" class="main" tabindex="-1"></main>
+    </div>
+
+    <div id="onboarding-root"></div>
+    <div class="toasts" id="toasts" aria-live="assertive" aria-atomic="false"></div>
+    <div class="sr-only" id="announcer" aria-live="polite"></div>
+    <noscript><p class="noscript">Usiru needs JavaScript to plan your day.</p></noscript>
+  </body>
+</html>

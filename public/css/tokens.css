@@ -1,0 +1,79 @@
+/* Usiru design tokens. Dark "night ink" by default, warm paper in light. */
+:root {
+  --font: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI Variable', 'Segoe UI', sans-serif;
+  --mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --r-pill: 999px;
+
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --t-fast: 160ms;
+  --t-med: 320ms;
+  --t-slow: 700ms;
+
+  /* CPCB band palette (each paired with a text label + glyph; never colour alone) */
+  --band-good: #3fbf7f;
+  --band-satisfactory: #a3cf4f;
+  --band-moderate: #f0c43d;
+  --band-poor: #f08a3c;
+  --band-very_poor: #e5484d;
+  --band-severe: #a1305a;
+
+  --aura: var(--band-satisfactory);
+  --tabbar-h: 68px;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0b0f0d;
+  --bg-elev: #101512;
+  --surface: #131916;
+  --surface-2: #1a221e;
+  --surface-3: #222c27;
+  --line: rgba(236, 241, 236, 0.08);
+  --line-strong: rgba(236, 241, 236, 0.16);
+  --text: #ecf1ec;
+  --text-2: #b9c4bd;
+  --muted: #8b988f;
+  --accent: #8fdc9a;
+  --accent-ink: #0b0f0d;
+  --good: #6fd391;
+  --warn: #f2c14e;
+  --bad: #ff7a6b;
+  --info: #8ab4ff;
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 20px 40px -24px rgba(0, 0, 0, 0.6);
+  --aura-opacity: 0.22;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f3f1ea;
+  --bg-elev: #f8f6f0;
+  --surface: #ffffff;
+  --surface-2: #f6f4ee;
+  --surface-3: #ece9e0;
+  --line: rgba(17, 22, 19, 0.08);
+  --line-strong: rgba(17, 22, 19, 0.16);
+  --text: #111613;
+  --text-2: #34403a;
+  --muted: #5c6a62;
+  --accent: #1f7a4d;
+  --accent-ink: #ffffff;
+  --good: #1d7a47;
+  --warn: #8a6100;
+  --bad: #b3261e;
+  --info: #2457c5;
+  --shadow: 0 1px 2px rgba(17, 22, 19, 0.04), 0 16px 32px -24px rgba(17, 22, 19, 0.25);
+  --aura-opacity: 0.32;
+}
